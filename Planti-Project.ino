@@ -64,7 +64,7 @@ void loop() {
 
   // LED 밝기 적용
   analogWrite(LED_PIN, ledServerIntensity);
-  
+
   // 1. 펌프 제어 (가장 빠르게 - 0.5초마다)
   if (currentTime - lastPumpCheckTime >= pumpCheckInterval) {
     lastPumpCheckTime = currentTime;
@@ -99,13 +99,13 @@ void readAllSensors() {
   globalTemp = dht.readTemperature();
   globalSoil = analogRead(SOIL_PIN);
   globalDist = readDistance();
-  
+
   printSensorData();
 }
 
 void sendAllSensorData() {
   Serial.println(F("\n=== 센서 데이터 전송 시작 ==="));
-  
+
   // 온도 전송
   if (!isnan(globalTemp)) {
     if (sendSingleSensorData("TEMPERATURE", String(globalTemp))) {
@@ -115,7 +115,7 @@ void sendAllSensorData() {
     }
     delay(800); // 각 전송 사이 대기시간 단축 (기존 1500ms)
   }
-  
+
   // 습도 전송
   if (!isnan(globalHum)) {
     if (sendSingleSensorData("HUMIDITY", String(globalHum))) {
@@ -125,7 +125,7 @@ void sendAllSensorData() {
     }
     delay(800);
   }
-  
+
   // 토양 수분 전송
   if (sendSingleSensorData("SOIL_MOISTURE", String(globalSoil))) {
     Serial.println(F("토양수분 데이터 전송 성공"));
@@ -133,33 +133,33 @@ void sendAllSensorData() {
     Serial.println(F("토양수분 데이터 전송 실패"));
   }
   delay(800);
-  
+
   // 물 수위 전송
   if (sendSingleSensorData("WATER_LEVEL", String(globalDist))) {
     Serial.println(F("물수위 데이터 전송 성공"));
   } else {
     Serial.println(F("물수위 데이터 전송 실패"));
   }
-  
+
   Serial.println(F("=== 센서 데이터 전송 완료 ===\n"));
 }
 
 bool sendSingleSensorData(String sensorType, String value) {
   // 연결 확인 및 종료
   ensureConnectionClosed();
-  
+
   // JSON 페이로드 생성 (F 매크로로 메모리 절약)
-  String jsonPayload = "{\"sensor_type\":\"" + sensorType + 
-                      "\",\"value\":\"" + value + 
-                      "\",\"serial_number\":\"" + device_serial_number + "\"}";
-  
+  String jsonPayload = "{\"sensor_type\":\"" + sensorType +
+                       "\",\"value\":\"" + value +
+                       "\",\"serial_number\":\"" + device_serial_number + "\"}";
+
   // HTTP 헤더 생성
   String httpRequest = "POST /api/sensor_log HTTP/1.1\r\n";
   httpRequest += "Host: " + server_ip + "\r\n";
   httpRequest += "Content-Type: application/json\r\n";
   httpRequest += "Content-Length: " + String(jsonPayload.length()) + "\r\n\r\n";
   httpRequest += jsonPayload;
-  
+
   // TCP 연결
   String connectResp = sendCommandSimple("AT+CIPSTART=\"TCP\",\"" + server_ip + "\",8080", 3000);
   if (connectResp.indexOf("CONNECT") == -1 && connectResp.indexOf("ALREADY") == -1) {
@@ -167,37 +167,37 @@ bool sendSingleSensorData(String sensorType, String value) {
     ensureConnectionClosed();
     return false;
   }
-  
+
   // 데이터 전송
   sendCommandSimple("AT+CIPSEND=" + String(httpRequest.length()), 1000);
   delay(100);
-  
+
   espSerial.print(httpRequest);
-  
+
   // 응답 대기
   String response = waitForResponse(3000); // 타임아웃 단축 (기존 4000ms)
-  
+
   // 연결 종료
   ensureConnectionClosed();
-  
+
   // 성공 판단 로직 개선
-  bool isSuccess = (response.indexOf("200") != -1) || 
-                   (response.indexOf("201") != -1) || 
+  bool isSuccess = (response.indexOf("200") != -1) ||
+                   (response.indexOf("201") != -1) ||
                    (response.indexOf("SEND OK") != -1) ||
                    (response.indexOf("CLOSED") != -1 && response.length() > 10);
-  
+
   return isSuccess;
 }
 
 void getLedSettingsFromServer() {
   Serial.println(F("\n=== LED 설정 조회 시작 ==="));
-  
+
   // 연결 확인 및 종료
   ensureConnectionClosed();
-  
+
   String httpRequest = "GET /api/leds/" + device_serial_number + "/status HTTP/1.1\r\n";
   httpRequest += "Host: " + server_ip + "\r\n\r\n";
-  
+
   // TCP 연결
   String connectResp = sendCommandSimple("AT+CIPSTART=\"TCP\",\"" + server_ip + "\",8080", 3000);
   if (connectResp.indexOf("CONNECT") == -1 && connectResp.indexOf("ALREADY") == -1) {
@@ -205,25 +205,25 @@ void getLedSettingsFromServer() {
     ensureConnectionClosed();
     return;
   }
-  
+
   // HTTP 요청 전송
   sendCommandSimple("AT+CIPSEND=" + String(httpRequest.length()), 1000);
   delay(100);
   espSerial.print(httpRequest);
-  
+
   // JSON 응답 파싱
   String jsonResponse = extractJsonFromResponse();
-  
+
   // 연결 종료
   ensureConnectionClosed();
-  
+
   // JSON 파싱 및 LED 설정 적용
   if (jsonResponse.length() > 0) {
     Serial.println("받은 LED 설정: " + jsonResponse);
-    
+
     JsonDocument doc;
     DeserializationError error = deserializeJson(doc, jsonResponse);
-    
+
     if (!error) {
       ledServerIntensity = doc["intensity"];
       Serial.print(F("LED 밝기 업데이트: "));
@@ -232,7 +232,7 @@ void getLedSettingsFromServer() {
       Serial.println(F("JSON 파싱 실패"));
     }
   }
-  
+
   Serial.println(F("=== LED 설정 조회 완료 ===\n"));
 }
 
@@ -262,7 +262,7 @@ String extractJsonFromResponse() {
       }
     }
   }
-  
+
   return jsonResponse;
 }
 
@@ -276,10 +276,10 @@ String sendCommandSimple(String command, const int timeout) {
   while (espSerial.available()) {
     espSerial.read();
   }
-  
+
   String response = "";
   espSerial.println(command);
-  
+
   unsigned long startTime = millis();
   while (millis() - startTime < timeout) {
     while (espSerial.available()) {
@@ -287,21 +287,21 @@ String sendCommandSimple(String command, const int timeout) {
       response += c;
     }
   }
-  
+
   return response;
 }
 
 String waitForResponse(int timeout) {
   String response = "";
   unsigned long startTime = millis();
-  
+
   while (millis() - startTime < timeout) {
     while (espSerial.available()) {
       char c = espSerial.read();
       response += c;
     }
   }
-  
+
   return response;
 }
 
