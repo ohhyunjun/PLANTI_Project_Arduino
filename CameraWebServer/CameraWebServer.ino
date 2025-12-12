@@ -5,9 +5,9 @@
 #include "soc/rtc_cntl_reg.h"  // RTC 제어
 
 // --- 🔧 사용자가 수정해야 할 부분 ---
-const char* ssid = "D117-1_2.4G";
-const char* password = "d1171d1171";
-const char* server_url = "http://192.168.0.176:8080/api/photos";
+const char* ssid = "와이파이 id";
+const char* password = "와이파이 비번";
+const char* server_url = "http://서버ip/api/photos";
 const char* deviceSerialNumber = "111-222-333";
 // ------------------------------------
 
