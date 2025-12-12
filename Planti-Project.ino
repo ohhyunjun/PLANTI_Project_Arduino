@@ -3,9 +3,9 @@
 #include <ArduinoJson.h>
 
 // --- 사용자 설정 ---
-String ssid = "D117-1_2.4G";
-String password = "d1171d1171";
-String server_ip = "192.168.0.176";
+String ssid = "와이파이 id";
+String password = "와이파이 비번";
+String server_ip = "서버 ip";
 String device_serial_number = "111-222-333";
 
 // --- 핀 번호 상수 정의 ---
@@ -364,4 +364,5 @@ void printSoilStatus(int moisture) {
   } else {
     Serial.println(F("** 상태 알 수 없음 **"));
   }
+
 }
